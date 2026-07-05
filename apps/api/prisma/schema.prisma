@@ -1,0 +1,249 @@
+// NeuroNotes v2 — Prisma Schema
+//
+// This is the single source of truth for the database schema.
+// Models are grouped by module ownership.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// Module: identity
+// ============================================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  workspaceMembers WorkspaceMember[]
+
+  @@map("users")
+}
+
+// ============================================
+// Module: workspace
+// ============================================
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  members  WorkspaceMember[]
+  meetings Meeting[]
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String   @map("workspace_id")
+  userId      String   @map("user_id")
+  role        String   @default("member")
+  joinedAt    DateTime @default(now()) @map("joined_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([workspaceId, userId])
+  @@map("workspace_members")
+}
+
+// ============================================
+// Module: meeting
+// ============================================
+
+enum MeetingStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+}
+
+model Meeting {
+  id           String        @id @default(cuid())
+  title        String        @default("Untitled Meeting")
+  status       MeetingStatus @default(SCHEDULED)
+  workspaceId  String?       @map("workspace_id")
+  meetingLink  String?       @map("meeting_link")
+  startTime    DateTime?     @map("start_time")
+  endTime      DateTime?     @map("end_time")
+  participants String[]
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  workspace       Workspace?       @relation(fields: [workspaceId], references: [id])
+  transcriptSegments TranscriptSegment[]
+  minuteWindows   MinuteWindow[]
+  summaries       Summary[]
+  actionItems     ActionItem[]
+  decisions       Decision[]
+  automationLogs  AutomationLog[]
+  meetingAnalytics MeetingAnalytics?
+
+  @@map("meetings")
+}
+
+// ============================================
+// Module: transcript
+// ============================================
+
+model TranscriptSegment {
+  id        String   @id @default(cuid())
+  meetingId String   @map("meeting_id")
+  speaker   String
+  text      String
+  timestamp DateTime
+  createdAt DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@index([meetingId, timestamp])
+  @@map("transcript_segments")
+}
+
+model MinuteWindow {
+  id        String   @id @default(cuid())
+  meetingId String   @map("meeting_id")
+  startTime DateTime @map("start_time")
+  endTime   DateTime @map("end_time")
+  transcript String  @default("")
+  processed Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@index([meetingId, startTime])
+  @@map("minute_windows")
+}
+
+// ============================================
+// Module: knowledge
+// ============================================
+
+model Summary {
+  id          String   @id @default(cuid())
+  meetingId   String   @map("meeting_id")
+  keyPoints   String[]  @map("key_points")
+  opportunities String[]
+  risks       String[]
+  questions   String[]
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("summaries")
+}
+
+model ActionItem {
+  id        String   @id @default(cuid())
+  meetingId String   @map("meeting_id")
+  content   String
+  assignee  String   @default("Unassigned")
+  status    String   @default("pending")
+  dueDate   DateTime? @map("due_date")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("action_items")
+}
+
+model Decision {
+  id         String   @id @default(cuid())
+  meetingId  String   @map("meeting_id")
+  content    String
+  confidence Float    @default(0.5)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("decisions")
+}
+
+// ============================================
+// Module: automation
+// ============================================
+
+enum AutomationIntent {
+  SCHEDULE_MEETING
+  CREATE_VISUALIZATION
+  SEND_EMAIL
+  EMAIL_SUMMARY
+  OTHER
+}
+
+enum AutomationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  FAILED
+}
+
+model AutomationLog {
+  id              String           @id @default(cuid())
+  meetingId       String           @map("meeting_id")
+  triggerText     String           @map("trigger_text")
+  intent          AutomationIntent
+  parameters      Json             @default("{}")
+  editedParameters Json?           @map("edited_parameters")
+  status          AutomationStatus @default(PENDING)
+  confidenceScore Float            @default(0.5) @map("confidence_score")
+  externalId      String?          @map("external_id")
+  error           String?
+  approvedAt      DateTime?        @map("approved_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("automation_logs")
+}
+
+// ============================================
+// Module: analytics
+// ============================================
+
+model MeetingAnalytics {
+  id                String   @id @default(cuid())
+  meetingId         String   @unique @map("meeting_id")
+  speakerStats      Json?    @map("speaker_stats")
+  topicBreakdown    Json?    @map("topic_breakdown")
+  sentimentScore    Float?   @map("sentiment_score")
+  sentimentLabel    String?  @map("sentiment_label")
+  meetingEfficiency Float?   @map("meeting_efficiency")
+  engagementTimeline Json?   @map("engagement_timeline")
+  keyHighlights     String[] @map("key_highlights")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("meeting_analytics")
+}
+
+// ============================================
+// Module: notification
+// ============================================
+
+model Notification {
+  id        String   @id @default(cuid())
+  channel   String
+  recipient String
+  subject   String?
+  body      String
+  status    String   @default("pending")
+  sentAt    DateTime? @map("sent_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}

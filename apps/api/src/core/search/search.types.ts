@@ -1,0 +1,5 @@
+/**
+ * Search Type Definitions
+ */
+
+export {};
