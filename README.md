@@ -32,10 +32,12 @@ pnpm dev
 
 ## Documentation
 
-- [Architecture](docs/architecture/ARCHITECTURE.md)
-- [Setup Guide](docs/architecture/SETUP_GUIDE.md)
-- [Module Guidelines](docs/architecture/MODULE_GUIDELINES.md)
-- [Development Workflow](docs/architecture/DEVELOPMENT_WORKFLOW.md)
+> Full architecture docs are available as a browsable site — open `docs/index.html` locally or view on GitHub Pages.
+
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Setup Guide](docs/SETUP_GUIDE.md)
+- [Module Guidelines](docs/MODULE_GUIDELINES.md)
+- [Development Workflow](docs/DEVELOPMENT_WORKFLOW.md)
 
 ## Scripts
 
