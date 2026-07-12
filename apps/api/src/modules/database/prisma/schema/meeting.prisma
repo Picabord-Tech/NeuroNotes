@@ -1,0 +1,35 @@
+// ============================================
+// Module: meeting
+// Owner: Meeting Module
+// Status: Placeholder (not yet redesigned)
+// ============================================
+
+enum MeetingStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+}
+
+model Meeting {
+  id           String        @id @default(cuid())
+  title        String        @default("Untitled Meeting")
+  status       MeetingStatus @default(SCHEDULED)
+  workspaceId  String?       @map("workspace_id") @db.Uuid
+  meetingLink  String?       @map("meeting_link")
+  startTime    DateTime?     @map("start_time")
+  endTime      DateTime?     @map("end_time")
+  participants String[]
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  workspace          Workspace?        @relation(fields: [workspaceId], references: [id])
+  transcriptSegments TranscriptSegment[]
+  minuteWindows      MinuteWindow[]
+  summaries          Summary[]
+  actionItems        ActionItem[]
+  decisions          Decision[]
+  automationLogs     AutomationLog[]
+  meetingAnalytics   MeetingAnalytics?
+
+  @@map("meetings")
+}

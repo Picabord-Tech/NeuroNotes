@@ -1,0 +1,41 @@
+// ============================================
+// Module: automation
+// Owner: Automation Module
+// Status: Placeholder (not yet redesigned)
+// ============================================
+
+enum AutomationIntent {
+  SCHEDULE_MEETING
+  CREATE_VISUALIZATION
+  SEND_EMAIL
+  EMAIL_SUMMARY
+  OTHER
+}
+
+enum AutomationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+  FAILED
+}
+
+model AutomationLog {
+  id               String           @id @default(cuid())
+  meetingId        String           @map("meeting_id")
+  triggerText      String           @map("trigger_text")
+  intent           AutomationIntent
+  parameters       Json             @default("{}")
+  editedParameters Json?            @map("edited_parameters")
+  status           AutomationStatus @default(PENDING)
+  confidenceScore  Float            @default(0.5) @map("confidence_score")
+  externalId       String?          @map("external_id")
+  error            String?
+  approvedAt       DateTime?        @map("approved_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("automation_logs")
+}

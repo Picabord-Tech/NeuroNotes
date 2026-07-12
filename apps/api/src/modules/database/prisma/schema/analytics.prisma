@@ -1,0 +1,22 @@
+// ============================================
+// Module: analytics
+// Owner: Analytics Module
+// Status: Placeholder (not yet redesigned)
+// ============================================
+
+model MeetingAnalytics {
+  id                 String   @id @default(cuid())
+  meetingId          String   @unique @map("meeting_id")
+  speakerStats       Json?    @map("speaker_stats")
+  topicBreakdown     Json?    @map("topic_breakdown")
+  sentimentScore     Float?   @map("sentiment_score")
+  sentimentLabel     String?  @map("sentiment_label")
+  meetingEfficiency  Float?   @map("meeting_efficiency")
+  engagementTimeline Json?    @map("engagement_timeline")
+  keyHighlights      String[] @map("key_highlights")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("meeting_analytics")
+}

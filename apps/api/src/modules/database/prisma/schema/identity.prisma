@@ -1,0 +1,31 @@
+// ============================================
+// Module: identity
+// Owner: Identity Module
+// ============================================
+
+model User {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String    @unique @db.VarChar(255)
+  name            String    @db.VarChar(255)
+  passwordHash    String?   @map("password_hash") @db.VarChar(255)
+  avatarUrl       String?   @map("avatar_url") @db.Text
+  authProvider    String    @default("local") @map("auth_provider") @db.VarChar(50)
+  authProviderId  String?   @map("auth_provider_id") @db.VarChar(255)
+  emailVerified   Boolean   @default(false) @map("email_verified")
+  isActive        Boolean   @default(true) @map("is_active")
+  preferences     Json      @default("{}") @db.JsonB
+  lastLoginAt     DateTime? @map("last_login_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Reverse relations (referenced by workspace module)
+  ownedWorkspaces  Workspace[]          @relation("WorkspaceOwner")
+  workspaceMembers WorkspaceMember[]    @relation("MemberUser")
+  invitedMembers   WorkspaceMember[]    @relation("MemberInvitedBy")
+  sentInvitations  WorkspaceInvitation[] @relation("InvitationInvitedBy")
+
+  // Partial unique: (auth_provider, auth_provider_id) WHERE auth_provider_id IS NOT NULL
+  // — must be added manually in migration SQL (Prisma does not support partial unique indexes)
+
+  @@map("users")
+}
