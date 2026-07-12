@@ -1,0 +1,46 @@
+// ============================================
+// Module: knowledge
+// Owner: Knowledge Module
+// Status: Placeholder (not yet redesigned)
+// ============================================
+
+model Summary {
+  id            String   @id @default(cuid())
+  meetingId     String   @map("meeting_id")
+  keyPoints     String[] @map("key_points")
+  opportunities String[]
+  risks         String[]
+  questions     String[]
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("summaries")
+}
+
+model ActionItem {
+  id        String    @id @default(cuid())
+  meetingId String    @map("meeting_id")
+  content   String
+  assignee  String    @default("Unassigned")
+  status    String    @default("pending")
+  dueDate   DateTime? @map("due_date")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("action_items")
+}
+
+model Decision {
+  id         String   @id @default(cuid())
+  meetingId  String   @map("meeting_id")
+  content    String
+  confidence Float    @default(0.5)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@map("decisions")
+}

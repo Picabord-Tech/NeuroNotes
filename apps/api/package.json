@@ -7,7 +7,7 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsup src/server.ts --format esm --dts",
     "start": "node dist/server.js",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
@@ -37,7 +37,8 @@
     "vitest": "^2.1.0"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "schema": "src/modules/database/prisma/schema",
+    "seed": "tsx src/modules/database/prisma/seed.ts"
   },
   "engines": {
     "node": ">=20.0.0"

@@ -1,0 +1,18 @@
+// ============================================
+// Module: notification
+// Owner: Notification Module
+// Status: Placeholder (not yet redesigned)
+// ============================================
+
+model Notification {
+  id        String    @id @default(cuid())
+  channel   String
+  recipient String
+  subject   String?
+  body      String
+  status    String    @default("pending")
+  sentAt    DateTime? @map("sent_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("notifications")
+}

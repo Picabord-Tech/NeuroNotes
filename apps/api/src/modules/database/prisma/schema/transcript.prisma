@@ -1,0 +1,34 @@
+// ============================================
+// Module: transcript
+// Owner: Transcript Module
+// Status: Placeholder (not yet redesigned)
+// ============================================
+
+model TranscriptSegment {
+  id        String   @id @default(cuid())
+  meetingId String   @map("meeting_id")
+  speaker   String
+  text      String
+  timestamp DateTime
+  createdAt DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@index([meetingId, timestamp])
+  @@map("transcript_segments")
+}
+
+model MinuteWindow {
+  id        String   @id @default(cuid())
+  meetingId String   @map("meeting_id")
+  startTime DateTime @map("start_time")
+  endTime   DateTime @map("end_time")
+  transcript String  @default("")
+  processed Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  meeting Meeting @relation(fields: [meetingId], references: [id])
+
+  @@index([meetingId, startTime])
+  @@map("minute_windows")
+}
